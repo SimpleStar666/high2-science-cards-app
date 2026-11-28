@@ -1,0 +1,20 @@
+{
+  "name": "高中理科知识卡片",
+  "short_name": "理科卡片",
+  "description": "高二理科快速复习知识卡片，含框架图与跨学科关联",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f5f5",
+  "theme_color": "#07c160",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
