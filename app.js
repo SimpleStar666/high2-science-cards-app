@@ -129,13 +129,41 @@
       <div><b>${DATA.cards.length}</b>总数</div>`;
   }
 
+  function renderMath(latex, display) {
+    if (typeof katex === 'undefined') return '<code>' + escapeHtml(latex) + '</code>';
+    try {
+      return katex.renderToString(latex, {
+        displayMode: display,
+        throwOnError: false,
+        strict: 'ignore',
+        trust: false,
+        output: 'html'
+      });
+    } catch (e) {
+      return '<code>' + escapeHtml(latex) + '</code>';
+    }
+  }
+
   function renderMarkdown(md) {
+    const mathStore = [];
+    const inlineRe = /\\\(([\s\S]*?)\\\)/g;
+    const blockRe = /\\\[([\s\S]*?)\\\]/g;
+    const protect = (whole, expr, display) => {
+      const token = 'KATEXTOKEN' + mathStore.length + 'END';
+      mathStore.push({ token, html: renderMath(expr, display) });
+      return token;
+    };
+
+    let text = md.replace(blockRe, (m, expr) => protect(m, expr, true));
+    text = text.replace(inlineRe, (m, expr) => protect(m, expr, false));
+
     let html;
     if (typeof marked === 'undefined') {
-      html = '<pre>' + escapeHtml(md) + '</pre>';
+      html = '<pre>' + escapeHtml(text) + '</pre>';
     } else {
-      html = marked.parse(md);
+      html = marked.parse(text);
     }
+
     const wrap = document.createElement('div');
     wrap.innerHTML = html;
     wrap.querySelectorAll('pre > code.language-mermaid, pre > code.mermaid').forEach((code) => {
@@ -147,7 +175,12 @@
       box.appendChild(m);
       code.parentElement.replaceWith(box);
     });
-    return wrap.innerHTML;
+
+    let result = wrap.innerHTML;
+    mathStore.forEach((item) => {
+      result = result.split(item.token).join(item.html);
+    });
+    return result;
   }
 
   function openCard(id) {
