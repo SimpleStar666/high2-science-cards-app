@@ -146,16 +146,18 @@
 
   function renderMarkdown(md) {
     const mathStore = [];
-    const inlineRe = /\\\(([\s\S]*?)\\\)/g;
-    const blockRe = /\\\[([\s\S]*?)\\\]/g;
-    const protect = (whole, expr, display) => {
+    const protect = (expr, display) => {
       const token = 'KATEXTOKEN' + mathStore.length + 'END';
       mathStore.push({ token, html: renderMath(expr, display) });
       return token;
     };
 
-    let text = md.replace(blockRe, (m, expr) => protect(m, expr, true));
-    text = text.replace(inlineRe, (m, expr) => protect(m, expr, false));
+    // 块公式 $$...$$（优先），兼容旧版 \[...\]
+    let text = md.replace(/\$\$([\s\S]*?)\$\$/g, (m, expr) => protect(expr, true));
+    text = text.replace(/\\\[([\s\S]*?)\\\]/g, (m, expr) => protect(expr, true));
+    // 行内公式 $...$（优先），兼容旧版 \(...\)
+    text = text.replace(/\$([^\$\n]+?)\$/g, (m, expr) => protect(expr, false));
+    text = text.replace(/\\\(([\s\S]*?)\\\)/g, (m, expr) => protect(expr, false));
 
     let html;
     if (typeof marked === 'undefined') {
